@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Mistake Logbook · Cassie SAT</title>
-  <link rel="stylesheet" href="../assets/mistake-logbook.css?v=20261104-responsive">
+  <link rel="stylesheet" href="../assets/mistake-logbook.css?v=20261204-reported">
   <link rel="stylesheet" href="../assets/gate.css?v=20261104-responsive">
   <script src="../assets/config.js"></script>
   <script src="../assets/gate.js?v=20261003" defer></script>
@@ -24,7 +24,7 @@
       <div>
         <p class="eyebrow">Review · Retry · Recover</p>
         <h1>Mistake Logbook</h1>
-        <p class="hero-copy">Every question you missed or left blank in class homework, grouped by SAT domain and question type.</p>
+        <p class="hero-copy">Review questions from class homework and your own practice tests.</p>
       </div>
       <aside class="hero-note">
         <strong>One correct redo means “Recovered once.”</strong>
@@ -45,6 +45,7 @@
       <article><span>Past mistakes</span><strong id="summary-total">—</strong></article>
       <article><span>Needs review</span><strong id="summary-needs">—</strong></article>
       <article><span>Recovered once</span><strong id="summary-recovered">—</strong></article>
+      <article><span>Question details needed</span><strong id="summary-awaiting">—</strong></article>
     </section>
 
     <section class="filter-panel" aria-labelledby="filter-title">
@@ -60,8 +61,9 @@
         <label>Recovery status
           <select id="filter-status">
             <option value="">All statuses</option>
-            <option value="needs-review" selected>Needs review</option>
+            <option value="needs-review">Needs review</option>
             <option value="recovered-once">Recovered once</option>
+            <option value="awaiting-details">Question details needed</option>
           </select>
         </label>
       </div>
@@ -82,7 +84,7 @@
           <span id="result-count" class="result-count">Loading…</span>
         </div>
       </div>
-      <div id="logbook-status" class="status-message" role="status">Loading your submitted mistakes…</div>
+      <div id="logbook-status" class="status-message" role="status">Opening your logbook…</div>
       <div id="mistake-list" class="mistake-list"></div>
       <nav class="pager" aria-label="Mistake pages">
         <button id="previous-page" type="button">← Previous</button>
@@ -108,6 +110,6 @@
     </section>
   </main>
 
-  <script src="../assets/mistake-log.js?v=20261104-hard-bank" defer></script>
+  <script src="../assets/mistake-log.js?v=20261204-reported" defer></script>
 </body>
 </html>

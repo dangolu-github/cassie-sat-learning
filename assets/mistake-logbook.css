@@ -61,7 +61,7 @@ h1 { max-width: 12ch; margin: 0; font-size: clamp(48px, 7vw, 80px); line-height:
 .round-tab small b { color: inherit; }
 .round-tab.is-active { border-color: var(--ink); color: var(--ink); background: var(--surface); box-shadow: inset 0 -5px 0 var(--ink); }
 
-.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 34px 0 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 34px 0 0; }
 .summary-grid article { padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .summary-grid span { display: block; color: var(--muted); font-size: 12px; font-weight: 750; }
 .summary-grid strong { display: block; margin-top: 7px; font-size: 34px; line-height: 1; }
@@ -245,7 +245,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .rich-passage p{margin:0 0 10px}
 .mistake-list{grid-template-columns:minmax(0,1fr)}
 .mistake-card,.source-question{min-width:0}
-.rich-passage{min-width:0}
+.rich-passage{min-width:0;max-width:100%;overflow-x:auto}
 .rich-passage figure{margin:0 0 14px;max-width:100%;overflow-x:auto}
 .rich-passage figcaption{margin:0 0 8px;font-weight:700;text-align:center}
 .rich-passage img{display:block;max-width:100%;height:auto;margin:0 auto}

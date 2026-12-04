@@ -65,7 +65,7 @@
 
   function cacheElements() {
     [
-      'summary-total', 'summary-needs', 'summary-recovered',
+      'summary-total', 'summary-needs', 'summary-recovered', 'summary-awaiting',
       'round-1-tab', 'round-2-tab', 'round-1-count', 'round-2-count',
       'filter-source', 'filter-domain', 'filter-skill', 'filter-theme', 'filter-status',
       'clear-filters', 'practice-mixed', 'practice-filtered', 'logbook-status',
@@ -92,7 +92,7 @@
       ['filter-source', 'filter-domain', 'filter-skill', 'filter-theme'].forEach(function (id) {
         elements[id].value = '';
       });
-      elements['filter-status'].value = 'needs-review';
+      elements['filter-status'].value = '';
       state.page = 1;
       loadLogbook();
     });
@@ -150,6 +150,7 @@
     elements['summary-total'].textContent = number(summary.total);
     elements['summary-needs'].textContent = number(summary.needsReview);
     elements['summary-recovered'].textContent = number(summary.recoveredOnce);
+    if (elements['summary-awaiting']) elements['summary-awaiting'].textContent = number(summary.awaitingDetails);
   }
 
   function renderRoundSummary(summary) {
@@ -291,6 +292,13 @@
     header.append(heading, status);
     card.appendChild(header);
 
+    if (item.status === 'awaiting-details') {
+      var detail = document.createElement('p');
+      detail.textContent = 'Send the Review page with this question and its answer choices to practise it here.';
+      card.appendChild(detail);
+      return Promise.resolve(card);
+    }
+
     return loadSourceQuestion(item).then(function (source) {
       card.append(source.content, buildPastAnswerChoices(item, source.choices));
       return card;
@@ -334,7 +342,7 @@
     request('getMistakeDismissalResult', { dismissalId: dismissalId }, function (data) {
       if (data && data.ok && !data.pending && data.key === item.key) {
         card.remove();
-        showLogbookStatus('Question removed from this logbook. Your original homework result is unchanged.', false);
+        showLogbookStatus('Question removed from your review list.', false);
         window.setTimeout(loadLogbook, 450);
         return;
       }
@@ -384,7 +392,7 @@
     if (!item.selectedAnswer) {
       var blank = document.createElement('p');
       blank.className = 'past-answer-blank';
-      blank.textContent = 'Past answer: Blank';
+      blank.textContent = item.answerUnrecorded ? 'Past answer unavailable' : 'Past answer: Blank';
       wrapper.appendChild(blank);
     }
     return wrapper;
@@ -410,7 +418,7 @@
         return;
       }
       if (!data.items || !data.items.length) {
-        showLogbookStatus(mode === 'filtered' ? 'No mistakes match this filtered practice.' : 'No past mistakes are available yet.', false);
+        showLogbookStatus('No questions in this set are ready to practise yet.', false);
         return;
       }
       state.currentPractice = {
@@ -851,6 +859,7 @@
   }
 
   function statusLabel(status) {
+    if (status === 'awaiting-details') return 'Question details needed';
     return status === 'recovered-once' ? 'Recovered once' : 'Needs review';
   }
 
