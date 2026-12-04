@@ -254,3 +254,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .rich-passage thead th{font-weight:700;background:rgba(36,68,92,.1)}
 .rich-passage tbody tr:nth-child(even) td,.rich-passage tbody tr:nth-child(even) th{background:rgba(36,68,92,.045)}
 @media (max-width:560px){.rich-passage table{font-size:12.5px;line-height:1.3}.rich-passage th,.rich-passage td{padding:6px 5px}}
+
+.redo-choices.target-short-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+.target-short-choices > .redo-choice { flex: 1 1 max-content; min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.target-long-choices > .redo-choice, .target-short-choices > .redo-choice { word-break: normal; overflow-wrap: normal; hyphens: none; }
+.target-short-choices .past-answer-label, .target-short-choices .correct-answer-label { flex-basis: 100%; padding-left: 0; }

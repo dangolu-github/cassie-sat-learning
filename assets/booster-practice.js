@@ -34,6 +34,7 @@
   }
 
   var config = Object.assign({ submissionEndpoint: (window.CASSIE_PORTAL_CONFIG || {}).submissionEndpoint || '' }, window.CASSIE_BOOSTER_CONFIG || {});
+  var targetPractice = config.targetPractice === true;
   function portalAccessToken() { return window.CassiePortalAccess ? window.CassiePortalAccess.getToken() : ''; }
   var portalReady = window.CassiePortalAccess && window.CassiePortalAccess.ready
     ? window.CassiePortalAccess.ready
@@ -292,7 +293,7 @@
     state.result = null;
     try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (error) {}
     document.body.classList.add('portal-archived');
-    document.getElementById('portal-save').textContent = 'Closed · your submitted work is kept';
+    setSaveStatus('Closed · your submitted work is kept');
     lockSubmittedPage();
     pollForResult(0);
   }
@@ -309,7 +310,7 @@
     var button = document.getElementById('portal-submit');
     button.disabled = true;
     button.textContent = 'Closed';
-    document.getElementById('portal-save').textContent = 'Closed';
+    setSaveStatus('Closed');
     document.getElementById('difficulty-panel').hidden = true;
   }
 
@@ -350,6 +351,7 @@
 
   function installHeader() {
     var header = document.createElement('header');
+    if (targetPractice) document.body.classList.add('target-practice');
     header.className = 'portal-bar';
     header.innerHTML =
       '<a class="portal-brand" href="' + escapeHtml(config.returnUrl || '../') + '">Cassie SAT</a>' +
@@ -358,9 +360,8 @@
         '<div class="portal-track"><div class="portal-fill" id="portal-fill"></div></div>' +
       '</div>' +
       '<div class="portal-actions">' +
-        '<div class="portal-save" id="portal-save" aria-live="polite">' +
-          (teacherReviewMode ? (submittedReviewMode ? 'Submitted' : 'In progress') : 'Saved') +
-        '</div>' +
+        (targetPractice ? '' : '<div class="portal-save" id="portal-save" aria-live="polite">' +
+          (teacherReviewMode ? (submittedReviewMode ? 'Submitted' : 'In progress') : 'Saved') + '</div>') +
         '<button class="portal-pdf" id="portal-save-pdf" type="button">Print</button>' +
       '</div>';
     document.body.insertBefore(header, document.body.firstChild);
@@ -393,11 +394,14 @@
       });
       var choiceList = question.querySelector('.choices, .options');
       if (choiceList) {
-        var longestChoice = Array.from(choiceList.querySelectorAll('.choice')).reduce(function (longest, choice) {
-          var text = choice.querySelector('.choice-text, .option-text');
-          return Math.max(longest, text ? text.textContent.trim().length : 0);
-        }, 0);
-        choiceList.classList.add(longestChoice === 0 ? 'choices-letters' : (longestChoice <= 20 ? 'choices-words' : 'choices-stacked'));
+        var texts = Array.from(choiceList.querySelectorAll('.choice-text, .option-text'), function (node) {
+          return node.textContent.trim();
+        });
+        var longestChoice = Math.max(0, ...texts.map(function (text) { return Array.from(text).length; }));
+        var sentence = targetPractice && texts.some(function (text) {
+          return /\s/.test(text) && /[.!?][”’"']?$/.test(text);
+        });
+        choiceList.classList.add(!longestChoice ? 'choices-letters' : longestChoice <= 20 && !sentence ? 'choices-words' : 'choices-stacked');
       }
 
       var work = question.querySelector('.work');
@@ -428,7 +432,7 @@
     zone.className = 'portal-submit-zone';
     zone.innerHTML =
       '<div id="portal-result" hidden></div>' +
-      '<div id="portal-submit-copy"><h2>Ready to submit?</h2><p>You may submit with blank answers, but every unanswered question will be counted as incorrect.</p></div>' +
+      (targetPractice ? '<div id="portal-submit-copy"></div>' : '<div id="portal-submit-copy"><h2>Ready to submit?</h2><p>You may submit with blank answers, but every unanswered question will be counted as incorrect.</p></div>') +
       '<div class="portal-submit-row"><span class="portal-unanswered" id="portal-unanswered"></span><button class="portal-submit" id="portal-submit" type="button">Submit practice</button></div>';
     document.body.appendChild(zone);
 
@@ -516,10 +520,15 @@
     if (submitted) lockSubmittedPage();
   }
 
+  function setSaveStatus(text) {
+    var status = document.getElementById('portal-save');
+    if (status) status.textContent = text;
+  }
+
   function scheduleSave() {
     if (teacherReviewMode || archiveMode) return;
     clearTimeout(saveTimer);
-    document.getElementById('portal-save').textContent = 'Saving…';
+    setSaveStatus('Saving…');
     saveTimer = setTimeout(saveState, 180);
   }
 
@@ -528,10 +537,10 @@
     state.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
-      document.getElementById('portal-save').textContent = submitted ? 'Saved' : (hasProgress() ? 'Saving…' : 'No answers yet');
+      setSaveStatus(submitted ? 'Saved' : (hasProgress() ? 'Saving…' : 'No answers yet'));
       if (!submitted && hasProgress()) scheduleProgressSync(false);
     } catch (error) {
-      document.getElementById('portal-save').textContent = 'Unable to save';
+      setSaveStatus('Unable to save');
     }
   }
 
@@ -573,7 +582,7 @@
       if (response.type !== 'opaque' && !response.ok) throw new Error('Progress sync failed');
       verifyProgressSync(clientUpdatedAt, 0);
     } catch (error) {
-      document.getElementById('portal-save').textContent = 'Saved · not sent yet';
+      setSaveStatus('Saved · not sent yet');
     }
   }
 
@@ -581,14 +590,14 @@
     if (archiveMode) return;
     jsonp('getHomeworkProgress', { saveId: state.submissionId, assignmentId: assignmentId }, function (data) {
       if (data && data.ok && !data.pending && data.clientUpdatedAt === clientUpdatedAt) {
-        document.getElementById('portal-save').textContent = 'Saved';
+        setSaveStatus('Saved');
         return;
       }
       if (attempt < 3) setTimeout(function () { verifyProgressSync(clientUpdatedAt, attempt + 1); }, 800 + attempt * 500);
-      else document.getElementById('portal-save').textContent = 'Saved · not sent yet';
+      else setSaveStatus('Saved · not sent yet');
     }, function () {
       if (attempt < 3) setTimeout(function () { verifyProgressSync(clientUpdatedAt, attempt + 1); }, 1200);
-      else document.getElementById('portal-save').textContent = 'Saved · not sent yet';
+      else setSaveStatus('Saved · not sent yet');
     });
   }
 
@@ -790,7 +799,7 @@
       submittedReviewMode = true;
       progressReviewMode = false;
       state.submissionId = data.saveId || progressSaveId;
-      document.getElementById('portal-save').textContent = 'Opening…';
+      setSaveStatus('Opening…');
       document.getElementById('portal-submit').textContent = 'Opening…';
       clearTimeout(progressPollTimer);
       pollForResult(0);
@@ -900,10 +909,12 @@
     var resultBox = document.getElementById('portal-result');
     resultBox.hidden = false;
     resultBox.innerHTML = '<span class="result-kicker">Your result</span><div class="result-score"><strong>' + result.score + ' / ' + result.total + '</strong><span>' + result.percent + '% correct</span></div><p>Submitted as <strong>' + escapeHtml(result.studentName || state.studentName) + '</strong>. The correct answer is marked on every question. Tick anything you want to go over in class below.</p>';
+    if (targetPractice) resultBox.querySelector('p').remove();
     document.getElementById('portal-submit-copy').hidden = true;
     document.getElementById('portal-unanswered').textContent = testMode && !submittedReviewMode ? 'Teacher test' : 'Submitted';
     document.getElementById('portal-submit').textContent = submittedReviewMode ? 'Submitted' : 'Answers checked';
     updateProgress();
+    if (targetPractice) return;
     if (submittedReviewMode) renderSubmittedDifficultyFlags(result.difficultyFlags || []);
     else {
       installDifficultyChoices();
@@ -931,6 +942,7 @@
     document.getElementById('portal-unanswered').textContent = testMode && !submittedReviewMode ? 'Teacher test' : 'Submitted';
     document.getElementById('portal-submit').textContent = 'Submitted · waiting for review';
     updateProgress();
+    if (targetPractice) return;
     if (submittedReviewMode) renderSubmittedDifficultyFlags(result.difficultyFlags || []);
     else {
       installDifficultyChoices();

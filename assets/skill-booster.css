@@ -312,3 +312,28 @@ body.portal-ready .booster-inline-card .choices-stacked .choice-body {
     overscroll-behavior-x: contain;
   }
 }
+
+/* Keep each short answer intact as the question pane and browser zoom change. */
+body.target-practice [hidden] { display: none !important; }
+body.target-practice.portal-ready .booster-inline-card .choices.choices-words {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: .45rem !important;
+}
+body.target-practice.portal-ready .booster-inline-card .choices-words .choice {
+  flex: 1 1 max-content;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  padding: .55rem !important;
+}
+body.target-practice .choice-text,
+body.target-practice .choice-body { overflow-wrap: normal; word-break: normal; hyphens: none; }
+body.target-practice .choice-body { min-width: 0; max-width: 100%; }
+body.target-practice .supplement-question figure { max-width: 100%; margin-inline: 0; }
+body.target-practice .supplement-question img { display: block; max-width: 100%; height: auto; }
+body.target-practice .supplement-question table { max-width: 100%; border-collapse: collapse; }
+body.target-practice .supplement-question th, body.target-practice .supplement-question td { white-space: normal; }
+body.target-practice .supplement-question figure:has(table) { overflow-x: auto; }

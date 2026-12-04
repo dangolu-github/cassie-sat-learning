@@ -364,9 +364,19 @@
     });
   }
 
+  function setTargetChoiceLayout(wrapper, item, choices) {
+    if (item.source !== 'Target Practice') return;
+    var texts = choices.map(function (value) { return choiceContent(value).textContent.trim(); });
+    var compact = texts.every(function (text) {
+      return Array.from(text).length <= 20 && !(/\s/.test(text) && /[.!?][”’"']?$/.test(text));
+    });
+    wrapper.classList.add(compact ? 'target-short-choices' : 'target-long-choices');
+  }
+
   function buildPastAnswerChoices(item, choices) {
     var wrapper = document.createElement('div');
     wrapper.className = 'redo-choices past-answer-choices';
+    setTargetChoiceLayout(wrapper, item, choices);
     choices.slice(0, 4).forEach(function (choiceText, index) {
       var letter = String.fromCharCode(65 + index);
       var choice = document.createElement('div');
@@ -642,6 +652,7 @@
   function buildChoiceControls(item, choices) {
     var wrapper = document.createElement('div');
     wrapper.className = 'redo-choices';
+    setTargetChoiceLayout(wrapper, item, choices);
     choices.slice(0, 4).forEach(function (choiceText, index) {
       var letter = String.fromCharCode(65 + index);
       var label = document.createElement('label');
